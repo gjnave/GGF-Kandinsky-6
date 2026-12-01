@@ -1,0 +1,82 @@
+Stubelius Ultimate Kandinsky 6: notices for the work it builds on
+Copyright (c) 2026 stuubszzz
+
+This pack is a control layer and a set of windows around Kandinsky 6. Every
+generated frame and every second of generated sound comes from Kandinsky 6
+itself, run by Kandinsky Lab's own ComfyUI nodes. None of the model weights,
+and none of Kandinsky Lab's code, are included in or distributed with this
+repository.
+
+============================================================
+KANDINSKY LAB'S COMFYUI NODES (called at runtime, not included)
+============================================================
+
+The Stubelius K6 nodes call these nodes by their class names while ComfyUI
+runs, the way ComfyUI itself would. They stay separate installs, made and
+maintained by Kandinsky Lab:
+
+    kandinsky6 (Kandinsky 6 ComfyUI nodes)
+    https://github.com/kandinskylab/kandinsky-6/tree/main/comfyui
+    Copyright (c) 2026 Kandinsky Lab
+    MIT License (its LICENSE file)
+
+    kandinsky6-sr (Kandinsky 6 video super resolution ComfyUI nodes)
+    https://github.com/kandinskylab/kandinsky-6-sr/tree/main/comfyui
+    Kandinsky Lab
+    Apache License 2.0 (its LICENSE file)
+
+Nodes called: Kandinsky6TextEncode, Kandinsky6EmptyLatent,
+Kandinsky6ImageToVideoAudio, Kandinsky6Sampler, Kandinsky6RemoveReferenceLatent,
+Kandinsky6AudioVAELoader, Kandinsky6AudioVAEDecode, Kandinsky6MagCache,
+Kandinsky6BeautifyPrompt, Kandinsky6SRVAELoader, Kandinsky6LatentUpscalerLoader,
+Kandinsky6VSRUpscale. The settings this pack fills in (steps, CFG, audio
+scaling, MagCache values, the negative prompt, the SR run values) are the ones
+Kandinsky Lab publish in their README and example workflows.
+
+============================================================
+THE MODELS (downloaded separately by each user)
+============================================================
+
+Kandinsky 6 (Pro, Lite, their distilled versions and the VSR model) is
+Kandinsky Lab's. Its weights are published on Hugging Face under the MIT
+License (see each model card). realrebelai's W4A8 build of Kandinsky 6 Pro
+distill is a community build, not Kandinsky Lab's: treat it as experimental
+and read its own model card. The other files the workflow loads (Qwen2.5-VL,
+CLIP-L, the HunyuanVideo VAE, MMAudio's audio VAE, NVIDIA's BigVGAN vocoder,
+Qwen3.5-9B for the beautifier) are each under their own licence: read them on
+their pages before you use them. The MIT License of this repository confers no
+rights over any of these models or their outputs.
+
+============================================================
+THIS REPOSITORY'S OWN CODE
+============================================================
+
+The two small helpers that run another pack's node by its class name
+(execute_node and unpack in stubelius_k6_common.py) follow Muse Minimax
+Director V1.2's _execute_comfy_node and _unpack_node_result:
+
+    Muse Minimax Director V1.2
+    Copyright (c) 2026 Muse Collective
+    MIT License
+
+Everything else here (the Stubelius K6 nodes, the windows in js/, the Finish's
+upscale and frame-rate steps, de-stutter, Color Lock, RIFE to any frame rate,
+the loudness reading and the example workflow) is Copyright (c) 2026
+stuubszzz, under the MIT License (see LICENSE).
+
+The optional upscalers and helpers (Nvidia's RTX nodes, ComfyUI-DLSS5-Enhancer,
+ComfyUI-Frame-Interpolation, ComfyUI-KJNodes, ComfyUI-VideoHelperSuite) are
+also called at runtime and are not included.
+
+============================================================
+FONTS
+============================================================
+
+The windows' fonts ship in js/fonts as woff2 files from Google Fonts, each
+under the SIL Open Font License, Version 1.1 (the full text is next to them):
+
+    Inter            Copyright 2020 The Inter Project Authors         OFL-Inter.txt
+    Space Grotesk    Copyright 2020 The Space Grotesk Project Authors OFL-SpaceGrotesk.txt
+    JetBrains Mono   Copyright 2020 The JetBrains Mono Project Authors OFL-JetBrainsMono.txt
+
+The MIT License of this repository does not apply to the fonts.

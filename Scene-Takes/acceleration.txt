@@ -1,0 +1,2 @@
+triton-windows==3.6.0.post26
+sageattention @ https://github.com/woct0rdho/SageAttention/releases/download/v2.2.0-windows.post6/sageattention-2.2.0%2Bcu128torch2.10.0andhigher.post6-cp310-abi3-win_amd64.whl#sha256=103e06df49486daa87c3338bf2490ada2b074da1422f2b90566a8f2f81a6b76e

@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+runtime/
+outputs/
+workspaces/
+/Scene-Takes/models/
+network_settings.json
+.ggf-*/

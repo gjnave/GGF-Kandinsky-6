@@ -1,0 +1,23 @@
+Get Going Fast Scene Takes embeds the inference core used by Floyd Headliner.
+GGF supplies the standalone application, private worker and interface.
+ComfyUI and the other third-party components retain their respective licenses.
+
+ComfyUI b0f4b7b294ce482a2e071d9d762c133d38c7aa07
+https://github.com/Comfy-Org/ComfyUI
+Included core source and license: comfy_core/ and comfy_core/LICENSE.
+
+Stubelius Ultimate Kandinsky 6 by stuubszzz
+https://github.com/stuubszzz/Stubelius-Ultimate-Kandinsky6
+0a16011ef78d86c240cc1e76f10ab07de9d9122e
+The workflow/ folder contains its Director and shared node invocation helpers
+plus the original MIT license and NOTICE. GGF calls these directly and
+implements model selection, native MP4 output and the interface locally.
+
+Kandinsky Lab Kandinsky 6
+https://github.com/kandinskylab/kandinsky-6
+73b892b730885e02ab58fbf7fc5cb10b78e1e3da
+The kandinsky6/ folder contains the inference nodes. mux.py encodes video
+and audio. See KANDINSKY-NODES-LICENSE and K6_VIDEO_LICENSE.
+
+Model files are downloaded separately. models.json records the original
+Hugging Face repositories, pinned revisions and SHA-256 fingerprints.
