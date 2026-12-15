@@ -47,14 +47,14 @@ def header(profile):
 <h1>Kandinsky 6</h1><p>Create video takes with sound from a prompt or first frame.</p>
 <div class="ggf-profile">Running mode: {profile} · {CAPACITY}</div>
 <nav class="ggf-links"><a href="https://getgoingfast.pro" target="_blank" rel="noopener">GetGoingFast.pro ↗</a>
-<a href="https://www.youtube.com/@TheAIHobbyGuy" target="_blank" rel="noopener">TheAIHobbyGuy on YouTube ↗</a></nav></div>
+<a href="https://www.youtube.com/@TheAIHobbyGuy" target="_blank" rel="noopener">TheAIHobbyGuy ↗</a></nav></div>
 <div class="ggf-hero-slogan">Your Time Is Limited.<br><strong>Get Going Fast.</strong></div>
 <img class="ggf-hero-logo" alt="Get Going Fast brain logo" src="data:image/png;base64,{LOGO}"></header>"""
 
 def model_status():
     missing = [name for name,s in json.loads((APP/"models.json").read_text()).items()
                if not (DATA/"models"/name).is_file() or (DATA/"models"/name).stat().st_size != s["size"]]
-    return "Model files ready" if not missing else f"Run INSTALL.bat to finish setup. {len(missing)} model files missing or incomplete."
+    return "Model files ready" if not missing else f"Open Settings to download or verify models. {len(missing)} model files missing or incomplete."
 
 def workspace(token):
     if not re.fullmatch("[a-f0-9]{32}",token or ""):
@@ -167,8 +167,25 @@ def build(remote=False):
                     clip=gr.Video(label="Selected take",interactive=False)
                     winner=gr.Button("Keep selected take")
         with gr.Tab("Settings"):
-            gr.Markdown("### L/iZ setup guide\nRun INSTALL.bat once to download and verify the models. Your PC runs every shot, including when you use your phone.")
-            gr.Markdown(model_status())
+            gr.Markdown("### Models\nUse Install / verify models below. Your PC runs every shot, including when you use your phone.")
+            inventory=gr.Markdown(model_status())
+            if not remote:
+                def fetch_models():
+                    if not runtime.LOCK.acquire(blocking=False):
+                        raise gr.Error("Wait for the active job first.")
+                    try:
+                        runtime.stop()
+                        import sys
+                        with subprocess.Popen([sys.executable,"-u",str(APP/"download_models.py")],
+                            cwd=APP,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,encoding="utf8",errors="replace") as task:
+                            for line in task.stdout:
+                                yield line.strip()
+                            if task.wait():
+                                raise gr.Error("Download failed. Resume in Settings.")
+                        yield model_status()
+                    finally:
+                        runtime.LOCK.release()
+                gr.Button("Install / verify models").click(fetch_models,outputs=inventory)
             profile=gr.Radio(["Balanced","Low VRAM"],value="Balanced",label="Memory profile")
             gr.Markdown("**GGF embedded ComfyUI backend** · Kandinsky 6 runs ComfyUI’s model loaders, sampler and video decoder directly in its own GPU worker. You get the ComfyUI inference path in a standalone app. No separate ComfyUI installation or server is required.")
             free=gr.Button("Release models / free GPU memory")
@@ -176,17 +193,17 @@ def build(remote=False):
             gr.Markdown("### Phone access")
             link=gr.Textbox(label="Current phone address",interactive=False)
             if not remote:
-                from release_update import update
-                gr.Button("Update Kandinsky 6").click(update, outputs=info, concurrency_limit=1)
+                def update(): return "Close the app and follow README.md to update."
+                gr.Button("How to update").click(update, outputs=info, concurrency_limit=1)
                 settings=net.read_settings()
                 mode=gr.Dropdown(list(MODES),value=next(k for k,v in MODES.items() if v==settings["mode"]),label="Phone access")
                 user=gr.Textbox(label="Remote username",value=settings["username"])
                 password=gr.Textbox(label="Remote password",type="password",info="Leave blank to turn off remote login.")
                 def save_access(m,u,p):
                     net.save_settings(MODES[m],u,p)
-                    return "Saved. Restart with RUN.bat to apply."
+                    return "Saved. Restart with the README launch command to apply."
                 gr.Button("Save phone settings").click(save_access,[mode,user,password],info)
-            confirm=gr.Checkbox(label="I understand RUN.bat on the PC is required to restart.")
+            confirm=gr.Checkbox(label="I understand that restart requires access to the PC.")
             gr.Button("Stop server").click(shutdown,confirm,info,queue=False)
         gr.Markdown("**GGF standalone engine** · Built for ComfyUI-speed generation. Kandinsky 6 runs the ComfyUI sampler directly on your GPU.\n\nPowered by Kandinsky 6 Lite Distilled and the Stubelius workflow.")
         profile.change(header,profile,hero,queue=False)
@@ -223,6 +240,8 @@ def main():
             with socket.socket(socket.AF_INET,socket.SOCK_DGRAM) as s:
                 s.connect(("192.0.2.1",80))
                 ACCESS["url"]=remote_url.replace("127.0.0.1",s.getsockname()[0]).replace("0.0.0.0",s.getsockname()[0])
+    import webbrowser
+    if os.environ.get("GGF_OPEN_BROWSER")=="1":webbrowser.open(url)
     print("Phone access:",ACCESS["url"],flush=True)
     try: CLOSE.wait()
     finally:
